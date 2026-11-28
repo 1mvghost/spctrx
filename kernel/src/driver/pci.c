@@ -105,7 +105,6 @@ void pciCheckDevice(u32 busId, u32 devId) {
     if (vendor != 0xFFFF) {
       PCIDevice* dev = slabAlloc(&pciDeviceCache);
 
-      llInitHead(&dev->head);
       pciReadDeviceData(busId, devId, func, dev);
 
       DEBUG("%02d:%02d.%02d subclass %02x vendor %04x [%s]\n", busId, devId,
@@ -126,8 +125,16 @@ void pciEnum() {
   }
 }
 
+void pciDeviceInitializer(void* buf, size_t size) {
+  UNUSED(size);
+
+  PCIDevice* device = (PCIDevice*)buf;
+
+  llInitHead(&device->head);
+}
 void pciInit() {
-  slabInitCache(&pciDeviceCache, "pci devices", sizeof(PCIDevice), 0);
+  slabInitCache(&pciDeviceCache, "pci devices", sizeof(PCIDevice),
+                pciDeviceInitializer);
   llInitHead(&pciDevices);
 
   pciEnum();

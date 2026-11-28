@@ -37,7 +37,6 @@ void ioApicAdd(int id, u64 ioAddr, u32 baseGsi) {
 
   ioApic->id = id;
 
-  llInitHead(&ioApic->head);
   llInsertFront(&ioApics, &ioApic->head);
 
   DEBUG("new io apic ioaddr %llx gsistart %d gsiend %d\n", ioApic->ioAddr,
@@ -76,7 +75,6 @@ void ioApicParseMadt() {
       override->isaSource = *(u8*)(ptr + 3);
       override->gsi = *(u32*)(ptr + 4);
       override->flags = *(u16*)(ptr + 8);
-      llInitHead(&override->head);
 
       llInsertFront(&isaOverrides, &override->head);
 
@@ -168,10 +166,26 @@ void ioApicMapISA(int isa, int vector) {
   ioApicMap(gsi, vector, polarity, trigger);
 }
 
+void ioApicInitializer(void* buf, size_t size) {
+  UNUSED(size);
+
+  IOAPIC* ioApic = (IOAPIC*)buf;
+
+  llInitHead(&ioApic->head);
+}
+
+void ioApicISAOverrideInitializer(void* buf, size_t size) {
+  UNUSED(size);
+
+  ISAOverride* override = (ISAOverride*)buf;
+
+  llInitHead(&override->head);
+}
+
 void ioApicInit() {
-  slabInitCache(&ioApicCache, "io apics", sizeof(IOAPIC), 0);
+  slabInitCache(&ioApicCache, "io apics", sizeof(IOAPIC), ioApicInitializer);
   slabInitCache(&isaOverrideCache, "io apic isa overrides", sizeof(ISAOverride),
-                0);
+                ioApicISAOverrideInitializer);
 
   llInitHead(&ioApics);
   llInitHead(&isaOverrides);

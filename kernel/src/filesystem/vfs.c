@@ -19,7 +19,6 @@ FsNode* vfsAllocNode(FsMnt* mnt) {
   FsNode* node = slabAlloc(&nodeCache);
 
   node->mnt = mnt;
-  llInitHead(&node->head);
 
   llInsertFront(&mnt->nodes, &node->head);
 
@@ -133,10 +132,6 @@ bool vfsMount(char* path, char* dev, char* type) {
   strncpy(mnt->path, path, sizeof(mnt->path) - 1);
 
   mnt->mountpoint = lookedUp;
-  mnt->root = 0;
-
-  llInitHead(&mnt->head);
-  llInitHead(&mnt->nodes);
 
   if (!strcmp(type, "tmp")) {
     tmpfsMount(mnt);
@@ -185,9 +180,26 @@ void vfsTreeIterate(FsNode* current, int depth) {
   }
 }
 
+void vfsMountInitializer(void* buf, size_t size) {
+  UNUSED(size);
+
+  FsMnt* mnt = (FsMnt*)buf;
+
+  llInitHead(&mnt->head);
+  llInitHead(&mnt->nodes);
+}
+
+void vfsNodeInitializer(void* buf, size_t size) {
+  UNUSED(size);
+
+  FsNode* node = (FsNode*)buf;
+
+  llInitHead(&node->head);
+}
+
 void vfsInit() {
-  slabInitCache(&nodeCache, "vfs nodes", sizeof(FsNode), 0);
-  slabInitCache(&mntCache, "vfs mounts", sizeof(FsMnt), 0);
+  slabInitCache(&nodeCache, "vfs nodes", sizeof(FsNode), vfsNodeInitializer);
+  slabInitCache(&mntCache, "vfs mounts", sizeof(FsMnt), vfsMountInitializer);
 
   llInitHead(&mnts);
 

@@ -15,8 +15,6 @@ void hashmapNodeInitializer(void* buf, size_t size) {
 
   HashMapNode* node = (HashMapNode*)buf;
 
-  node->key[sizeof(node->key) - 1] = '\0';
-
   llInitHead(&node->head);
 }
 
