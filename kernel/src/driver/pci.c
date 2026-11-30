@@ -125,13 +125,12 @@ void pciEnum() {
   }
 }
 
-void pciDeviceInitializer(void* buf, size_t size) {
-  UNUSED(size);
-
+void pciDeviceInitializer(void* buf) {
   PCIDevice* device = (PCIDevice*)buf;
 
   llInitHead(&device->head);
 }
+
 void pciInit() {
   slabInitCache(&pciDeviceCache, "pci devices", sizeof(PCIDevice),
                 pciDeviceInitializer);

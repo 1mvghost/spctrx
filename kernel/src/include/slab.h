@@ -4,7 +4,7 @@
 #include <ll.h>
 #include <spinlock.h>
 
-typedef void (*SlabInitializer)(void* buf, size_t size);
+typedef void (*SlabInitializer)(void* buf);
 
 typedef struct {
   char* start;

@@ -46,7 +46,7 @@ void slabAllocSlab(SlabCache* cache) {
     void* current = SLAB_GET_OBJ(header->start, i, cache->objSize);
 
     if (cache->initializer != 0) {
-      cache->initializer(current, cache->objSize);
+      cache->initializer(current);
     }
 
     OBJ_NEXT_FREE(current, cache->objSize) =

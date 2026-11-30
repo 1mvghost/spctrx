@@ -180,18 +180,14 @@ void vfsTreeIterate(FsNode* current, int depth) {
   }
 }
 
-void vfsMountInitializer(void* buf, size_t size) {
-  UNUSED(size);
-
+void vfsMountInitializer(void* buf) {
   FsMnt* mnt = (FsMnt*)buf;
 
   llInitHead(&mnt->head);
   llInitHead(&mnt->nodes);
 }
 
-void vfsNodeInitializer(void* buf, size_t size) {
-  UNUSED(size);
-
+void vfsNodeInitializer(void* buf) {
   FsNode* node = (FsNode*)buf;
 
   llInitHead(&node->head);

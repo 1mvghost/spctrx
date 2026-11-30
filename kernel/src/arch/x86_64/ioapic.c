@@ -166,17 +166,13 @@ void ioApicMapISA(int isa, int vector) {
   ioApicMap(gsi, vector, polarity, trigger);
 }
 
-void ioApicInitializer(void* buf, size_t size) {
-  UNUSED(size);
-
+void ioApicInitializer(void* buf) {
   IOAPIC* ioApic = (IOAPIC*)buf;
 
   llInitHead(&ioApic->head);
 }
 
-void ioApicISAOverrideInitializer(void* buf, size_t size) {
-  UNUSED(size);
-
+void ioApicISAOverrideInitializer(void* buf) {
   ISAOverride* override = (ISAOverride*)buf;
 
   llInitHead(&override->head);

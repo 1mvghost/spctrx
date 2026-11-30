@@ -10,9 +10,7 @@
 static SlabCache hashmapNodeCache;
 static bool hashmapCacheInitialized = false;
 
-void hashmapNodeInitializer(void* buf, size_t size) {
-  UNUSED(size);
-
+void hashmapNodeInitializer(void* buf) {
   HashMapNode* node = (HashMapNode*)buf;
 
   llInitHead(&node->head);
