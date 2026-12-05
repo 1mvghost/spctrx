@@ -51,7 +51,7 @@ void devfsCreateDev(FsMnt* mnt, char* name) {
 
   node->ops = &devfsHandler;
 
-  if (tmpfsWrite(node, 0, name, strlen(name)) < 0) {
+  if (tmpfsWrite(node, 0, name, 32 + 1) < 0) {
     DEBUG("tmpfs bug, write to created node failed!\n", "");
   }
 }

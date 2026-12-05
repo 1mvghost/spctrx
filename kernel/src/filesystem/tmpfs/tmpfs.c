@@ -9,10 +9,7 @@
 
 #define DEBUG(fmt, ...) dprintf("tmpfs", fmt, __VA_ARGS__)
 
-/**
- * TODO: get rid of this limit by implementing a simple page cache
- */
-#define FILE_SIZE_PAGES 2
+#define GET_TMPFS_NODE(node) (TmpfsNode*)(node)->fsData
 
 static SlabCache tmpfsNodeCache;
 static FsHandler tmpfsHandler = {.read = tmpfsRead,
@@ -46,56 +43,77 @@ int tmpfsAddChild(FsNode* n, FsNode* child, char* name) {
     return -1;
   }
 
-  TmpfsNode* tmpfsNode = (TmpfsNode*)n->fsData;
+  TmpfsNode* tmpfsNode = GET_TMPFS_NODE(n);
 
   hashmapPut(&tmpfsNode->children, name, child);
 
   return 0;
 }
 
-int tmpfsReadWrite(FsNode* n, u64 pos, void* buf, size_t size, bool write) {
+int tmpfsRead(FsNode* n, u64 pos, void* buf, size_t size) {
   if (n->type == TYPE_DIR) {
     return -1;
   }
 
-  if ((pos + size) >= (FILE_SIZE_PAGES * PAGE_SIZE)) {
+  if ((pos + size) >= n->size) {
     return -1;
   }
 
-  TmpfsNode* tmpfsNode = (TmpfsNode*)n->fsData;
+  TmpfsNode* node = GET_TMPFS_NODE(n);
 
-  if (tmpfsNode->data == 0) {
-    tmpfsNode->data = TO_HHDM(pmmAlloc(FILE_SIZE_PAGES));
-    n->size = FILE_SIZE_PAGES * PAGE_SIZE;
+  char* buffer = (char*)buf;
+  memcpy(buffer, node->data + pos, size);
 
-    memset(tmpfsNode->data, 0, n->size);
+  return 0;
+}
+
+int tmpfsWrite(FsNode* n, u64 pos, void* buf, size_t size) {
+  if (n->type == TYPE_DIR) {
+    return -1;
   }
 
-  if (write) {
-    memcpy(tmpfsNode->data + pos, buf, size);
+  TmpfsNode* node = GET_TMPFS_NODE(n);
+
+  if ((pos + size) >= n->size) {
+    /**
+     * reallocate the file's data
+     */
+
+    size_t newSize = pos + size + 1;
+    size_t pages = DIV_ROUND_UP(newSize, PAGE_SIZE);
+
+    u8* data = TO_HHDM(pmmAlloc(pages));
+    memset(data, 0, PAGE_SIZE * pages);
+
+    if (node->data != 0) {
+      memcpy(data, node->data, n->size);
+      pmmFree(FROM_HHDM(node->data), DIV_ROUND_UP(n->size, PAGE_SIZE));
+    }
+
+    n->size = newSize;
+    node->data = data;
+
+    // DEBUG("resized node %llx newSize %lld data %llx\n", n, newSize, data);
+
+    /**
+     * retry the write
+     */
+
+    return tmpfsWrite(n, pos, buf, size);
   } else {
-    memcpy(buf, tmpfsNode->data + pos, size);
+    char* buffer = (char*)buf;
+    memcpy(node->data + pos, buffer, size);
   }
 
   return 0;
 }
 
-int tmpfsRead(FsNode* n, u64 pos, void* buf, size_t size) {
-  return tmpfsReadWrite(n, pos, buf, size, false);
-}
-
-int tmpfsWrite(FsNode* n, u64 pos, void* buf, size_t size) {
-  return tmpfsReadWrite(n, pos, buf, size, true);
-}
-
 int tmpfsReaddir(FsNode* n, u64 pos, struct linux_dirent64* buf) {
-  ASSERT(buf != 0);
-
   if (n->type != TYPE_DIR) {
     return -1;
   }
 
-  TmpfsNode* tmpfsNode = (TmpfsNode*)n->fsData;
+  TmpfsNode* tmpfsNode = GET_TMPFS_NODE(n);
 
   char* name = hashmapGetItem(&tmpfsNode->children, pos);
   if (name == 0) {
@@ -142,7 +160,7 @@ FsNode* tmpfsLookup(FsNode* n, char* name) {
     return 0;
   }
 
-  TmpfsNode* tmpfsNode = (TmpfsNode*)n->fsData;
+  TmpfsNode* tmpfsNode = GET_TMPFS_NODE(n);
 
   return hashmapGet(&tmpfsNode->children, name);
 }
