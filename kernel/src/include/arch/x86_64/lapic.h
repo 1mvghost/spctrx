@@ -13,7 +13,16 @@
 #define LAPIC_REGEOI 0xb0
 #define LAPIC_REGSPI 0xf0
 
+#define LAPIC_REGLVT_TIMER 0x320
+
+#define LAPIC_REGTIMER_INITCNT 0x380
+#define LAPIC_REGTIMER_CURRCNT 0x390
+#define LAPIC_REGTIMER_DIV 0x3e0
+
+#define LAPIC_TIMER_MODE_PERIODIC 0x20000
+
 void lapicSendEOI();
+void lapicInitTimer(int vector);
 void lapicInit();
 
 #endif

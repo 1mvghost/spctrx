@@ -3,10 +3,13 @@
 #include <arch/x86_64/gdt.h>
 #include <arch/x86_64/idt.h>
 #include <arch/x86_64/isr.h>
+#include <arch/x86_64/lapic.h>
 #include <arch/x86_64/msr.h>
 #include <arch/x86_64/paging.h>
 #include <arch/x86_64/serial.h>
+#include <irq.h>
 #include <panic.h>
+#include <printf.h>
 
 void archDisableInterrupts() {
   asm volatile("cli");
@@ -45,8 +48,23 @@ void archEarlyInit() {
   }
 }
 
+void archTimerTick() {
+  printf("timer tick!\n");
+
+  lapicSendEOI();
+}
+
 void archInit() {
   apicInit();
+
+  /**
+   * initialize the lapic timer
+   */
+  int vector = irqAllocVector();
+
+  irqInstall(vector, archTimerTick);
+
+  lapicInitTimer(vector);
 }
 
 void archApEarlyInit() {

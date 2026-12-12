@@ -39,6 +39,12 @@ void lapicSendEOI() {
   lapicWriteReg(LAPIC_REGEOI, 0);
 }
 
+void lapicInitTimer(int vector) {
+  lapicWriteReg(LAPIC_REGTIMER_DIV, 0x3);
+  lapicWriteReg(LAPIC_REGLVT_TIMER, vector | LAPIC_TIMER_MODE_PERIODIC);
+  lapicWriteReg(LAPIC_REGTIMER_INITCNT, 0x100);
+}
+
 void lapicInit() {
   /**
    * disable the pic

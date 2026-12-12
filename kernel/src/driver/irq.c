@@ -16,7 +16,7 @@ static Bitmap irqBitmap;
 void irqHandle(int irq) {
   handlers[irq]();
 
-  DEBUG("received irq %d\n", irq);
+  // DEBUG("received irq %d\n", irq);
 }
 
 int irqAllocVector() {
