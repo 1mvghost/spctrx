@@ -24,6 +24,10 @@ void pitPrepareSleep(u32 ticks) {
   pitCurrentSleep = ticks;
 }
 
+/**
+ * NOTE: this function only works on the BSP!!! starting it on an AP will cause
+ * it to deadlock
+ */
 void pitStartSleep() {
   archDisableInterrupts();
 
@@ -34,6 +38,9 @@ void pitStartSleep() {
   archEnableInterrupts();
 
   while (pitTicks < pitCurrentSleep) {
+    /**
+     * FIXME: the pit interrupt is only sent to the BSP
+     */
     archWaitForInterrupt();
   }
 
