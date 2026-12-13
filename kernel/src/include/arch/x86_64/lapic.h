@@ -21,6 +21,8 @@
 
 #define LAPIC_TIMER_MODE_PERIODIC 0x20000
 
+#define LAPIC_DISABLE 0x10000
+
 void lapicSendEOI();
 void lapicInitTimer(int vector);
 void lapicInit();

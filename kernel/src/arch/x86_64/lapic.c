@@ -1,5 +1,6 @@
 #include <arch/x86_64/lapic.h>
 #include <arch/x86_64/msr.h>
+#include <arch/x86_64/pit.h>
 #include <io.h>
 #include <log.h>
 #include <paging.h>
@@ -40,9 +41,30 @@ void lapicSendEOI() {
 }
 
 void lapicInitTimer(int vector) {
+  /**
+   * use the pit to calibrate the lapic timer
+   * https://wiki.osdev.org/APIC_Timer
+   */
+
   lapicWriteReg(LAPIC_REGTIMER_DIV, 0x3);
+
+  pitPrepareSleep(10);
+
+  lapicWriteReg(LAPIC_REGTIMER_INITCNT, 0xffffffff);
+
+  pitStartSleep();
+
+  lapicWriteReg(LAPIC_REGLVT_TIMER, LAPIC_DISABLE);
+
+  pitDisable();
+
+  u32 ticks = 0xffffffff - lapicReadReg(LAPIC_REGTIMER_CURRCNT);
+
   lapicWriteReg(LAPIC_REGLVT_TIMER, vector | LAPIC_TIMER_MODE_PERIODIC);
-  lapicWriteReg(LAPIC_REGTIMER_INITCNT, 0x100);
+  lapicWriteReg(LAPIC_REGTIMER_DIV, 0x3);
+  lapicWriteReg(LAPIC_REGTIMER_INITCNT, ticks);
+
+  DEBUG("timer initialized initcnt %llx\n", ticks);
 }
 
 void lapicInit() {

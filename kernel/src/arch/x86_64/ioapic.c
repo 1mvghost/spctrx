@@ -4,6 +4,7 @@
 #include <paging.h>
 #include <panic.h>
 #include <slab.h>
+#include <stdbool.h>
 #include <vmm.h>
 
 #define DEBUG(fmt, ...) dprintf("ioapic", fmt, __VA_ARGS__)
@@ -128,7 +129,7 @@ IOAPIC* ioApicFindForGSI(u32 gsi) {
   return 0;
 }
 
-void ioApicMap(u32 gsi, int vector, u16 polarity, u16 trigger) {
+void ioApicMap(u32 gsi, int vector, u16 polarity, u16 trigger, bool mask) {
   IOAPIC* ioApic = ioApicFindForGSI(gsi);
 
   if (ioApic == 0) {
@@ -136,11 +137,11 @@ void ioApicMap(u32 gsi, int vector, u16 polarity, u16 trigger) {
   }
 
   ioApicWriteRedirEntry(ioApic, gsi - ioApic->gsiStart, vector, 0, 0, 0,
-                        polarity, trigger, 0, 0);
-  DEBUG("mapped gsi %d to vector %d\n", gsi, vector);
+                        polarity, trigger, mask, 0);
+  DEBUG("mapped gsi %d to vector %d mask %d\n", gsi, vector, mask);
 }
 
-void ioApicMapISA(int isa, int vector) {
+void ioApicMapISA(int isa, int vector, bool mask) {
   u32 gsi = isa;
 
   u16 polarity = 0;
@@ -163,7 +164,7 @@ void ioApicMapISA(int isa, int vector) {
       break;
     }
   }
-  ioApicMap(gsi, vector, polarity, trigger);
+  ioApicMap(gsi, vector, polarity, trigger, mask);
 }
 
 void ioApicInitializer(void* buf) {

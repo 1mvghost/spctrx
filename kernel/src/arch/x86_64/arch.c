@@ -6,6 +6,7 @@
 #include <arch/x86_64/lapic.h>
 #include <arch/x86_64/msr.h>
 #include <arch/x86_64/paging.h>
+#include <arch/x86_64/pit.h>
 #include <arch/x86_64/serial.h>
 #include <irq.h>
 #include <panic.h>
@@ -56,6 +57,12 @@ void archTimerTick() {
 
 void archInit() {
   apicInit();
+
+  /**
+   * use the pit as a temporary timer to calibrate the lapic timer
+   * TODO: use it as a fallback when lapic timer won't work
+   */
+  pitInit();
 
   /**
    * initialize the lapic timer
