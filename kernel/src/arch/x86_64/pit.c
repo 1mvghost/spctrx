@@ -9,7 +9,8 @@
 
 #define DEBUG(fmt, ...) dprintf("pit", fmt, __VA_ARGS__)
 
-static int pitVector = 0;
+static int pitVector;
+
 static u64 pitCurrentSleep = 0;
 static volatile u64 pitTicks = 0;
 
@@ -24,10 +25,6 @@ void pitPrepareSleep(u32 ticks) {
   pitCurrentSleep = ticks;
 }
 
-/**
- * NOTE: this function only works on the BSP!!! starting it on an AP will cause
- * it to deadlock
- */
 void pitStartSleep() {
   archDisableInterrupts();
 
@@ -38,10 +35,7 @@ void pitStartSleep() {
   archEnableInterrupts();
 
   while (pitTicks < pitCurrentSleep) {
-    /**
-     * FIXME: the pit interrupt is only sent to the BSP
-     */
-    archWaitForInterrupt();
+    asm("pause");
   }
 
   archDisableInterrupts();

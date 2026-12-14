@@ -4,10 +4,11 @@
 #include <io.h>
 #include <log.h>
 #include <paging.h>
-#include <util.h>
 #include <vmm.h>
 
 #define DEBUG(fmt, ...) dprintf("lapic", fmt, __VA_ARGS__)
+
+static u32 lapicTimerFreq;
 
 void lapicSetBase(u64 base) {
   base |= IA32_APIC_BASE_MSR_ENABLE;
@@ -40,7 +41,7 @@ void lapicSendEOI() {
   lapicWriteReg(LAPIC_REGEOI, 0);
 }
 
-void lapicInitTimer(int vector) {
+void lapicCalibrateTimer() {
   /**
    * use the pit to calibrate the lapic timer
    * https://wiki.osdev.org/APIC_Timer
@@ -58,13 +59,17 @@ void lapicInitTimer(int vector) {
 
   pitDisable();
 
-  u32 ticks = 0xffffffff - lapicReadReg(LAPIC_REGTIMER_CURRCNT);
+  lapicTimerFreq = 0xffffffff - lapicReadReg(LAPIC_REGTIMER_CURRCNT);
 
+  DEBUG("timer calibrated freq %lld\n", lapicTimerFreq);
+}
+
+void lapicStartTimer(int vector) {
   lapicWriteReg(LAPIC_REGLVT_TIMER, vector | LAPIC_TIMER_MODE_PERIODIC);
   lapicWriteReg(LAPIC_REGTIMER_DIV, 0x3);
-  lapicWriteReg(LAPIC_REGTIMER_INITCNT, ticks);
+  lapicWriteReg(LAPIC_REGTIMER_INITCNT, lapicTimerFreq);
 
-  DEBUG("timer initialized initcnt %llx\n", ticks);
+  DEBUG("timer started on lapic id %x\n", lapicReadReg(LAPIC_REGID));
 }
 
 void lapicInit() {

@@ -15,11 +15,13 @@ void mpEntry(struct limine_mp_info* mp) {
 
   archDisableInterrupts();
 
-  archApEarlyInit();
+  archApInit();
 
-  lapicInit();
+  archEnableInterrupts();
 
-  archHcf();
+  for (;;) {
+    archWaitForInterrupt();
+  }
 }
 
 void mpInit() {

@@ -11,6 +11,6 @@ void archDebugPutc(char ch);
 void archEarlyInit();
 void archInit();
 
-void archApEarlyInit();
+void archApInit();
 
 #endif

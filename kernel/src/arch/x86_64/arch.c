@@ -12,6 +12,8 @@
 #include <panic.h>
 #include <printf.h>
 
+static int timerVector;
+
 void archDisableInterrupts() {
   asm volatile("cli");
 }
@@ -50,8 +52,8 @@ void archEarlyInit() {
 }
 
 void archTimerTick() {
-  printf("timer tick!\n");
-
+  printf("timer tick from cpu with lapic regid %x\n",
+         lapicReadReg(LAPIC_REGID));
   lapicSendEOI();
 }
 
@@ -67,14 +69,19 @@ void archInit() {
   /**
    * initialize the lapic timer
    */
-  int vector = irqAllocVector();
 
-  irqInstall(vector, archTimerTick);
+  timerVector = irqAllocVector();
 
-  lapicInitTimer(vector);
+  irqInstall(timerVector, archTimerTick);
+
+  lapicCalibrateTimer();
+  lapicStartTimer(timerVector);
 }
 
-void archApEarlyInit() {
+void archApInit() {
   gdtFlush();
   idtFlush();
+
+  lapicInit();
+  lapicStartTimer(timerVector);
 }

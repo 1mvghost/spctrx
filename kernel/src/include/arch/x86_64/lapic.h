@@ -23,8 +23,13 @@
 
 #define LAPIC_DISABLE 0x10000
 
+#include <util.h>
+
+u32 lapicReadReg(u32 reg);
+
 void lapicSendEOI();
-void lapicInitTimer(int vector);
+void lapicCalibrateTimer();
+void lapicStartTimer(int vector);
 void lapicInit();
 
 #endif
