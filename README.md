@@ -14,17 +14,17 @@ spctrx uses a custom kernel, which means it IS NOT based on Linux in any way & d
 * VFS <br/>
 * PCI device support (AHCI etc) <br/>
 * Slab allocation <br/>
-* PMM & VMM <br/>
 * I/O APIC <br/>
 
 There are a lot of upcoming features, such as multitasking.
 
 # * compiling *
-For compiling, you will need a x86_64-elf GCC cross compiler toolchain ([More info on that here](https://wiki.osdev.org/GCC_Cross-Compiler)), as well as NASM & xorriso (for image creation).
+For compiling, you will need a x86_64-spctrx GCC cross compiler toolchain. For convenience, the toolchain building script is located in the toolchain directory.
 
-Before compiling, make sure to clone all project's submodules:
+Before compiling, make sure to clone all project's submodules & export the toolchain into PATH:
 ```bash
 git submodule update --recursive --remote
+export PATH="$HOME/opt/spctrx-cross/bin:$PATH"
 ```
 To compile, go to the project's root and type:
 ```bash
