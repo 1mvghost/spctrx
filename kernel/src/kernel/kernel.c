@@ -8,6 +8,7 @@
 #include <pci.h>
 #include <pmm.h>
 #include <printf.h>
+#include <ps2kb.h>
 #include <term.h>
 #include <util.h>
 #include <vfs.h>
@@ -41,6 +42,7 @@ void main() {
   acpiInit();
   archInit();
   pciInit();
+  ps2KbInit();
   mpInit();
 
   vfsTreeIterate(vfsLookup("/"), 0);

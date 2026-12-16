@@ -10,6 +10,7 @@
 #define IOAPIC_REGREDIR 0x10
 
 #define ISA_PIT 0
+#define ISA_KEYBOARD 1
 
 typedef struct {
   char* ioAddr;

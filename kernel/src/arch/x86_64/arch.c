@@ -26,6 +26,10 @@ void archWaitForInterrupt() {
   asm volatile("hlt");
 }
 
+void archWait() {
+  asm volatile("pause");
+}
+
 void archHcf() {
   archDisableInterrupts();
 
@@ -52,8 +56,8 @@ void archEarlyInit() {
 }
 
 void archTimerTick() {
-  printf("timer tick from cpu with lapic regid %x\n",
-         lapicReadReg(LAPIC_REGID));
+  // printf("timer tick from cpu with lapic regid %x\n",
+  //        lapicReadReg(LAPIC_REGID));
   lapicSendEOI();
 }
 

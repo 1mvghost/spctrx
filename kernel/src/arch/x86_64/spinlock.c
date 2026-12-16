@@ -1,8 +1,9 @@
+#include <arch.h>
 #include <spinlock.h>
 
 void spinlockAcquire(Spinlock* lock) {
   while (atomic_flag_test_and_set_explicit(lock, memory_order_acquire)) {
-    asm("pause");
+    archWait();
   }
 }
 

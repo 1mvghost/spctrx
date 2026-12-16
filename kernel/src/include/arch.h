@@ -4,6 +4,7 @@
 void archDisableInterrupts();
 void archEnableInterrupts();
 void archWaitForInterrupt();
+void archWait();
 void archHcf();
 
 void archDebugPutc(char ch);

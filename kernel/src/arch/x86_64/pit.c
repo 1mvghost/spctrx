@@ -35,7 +35,7 @@ void pitStartSleep() {
   archEnableInterrupts();
 
   while (pitTicks < pitCurrentSleep) {
-    asm("pause");
+    archWait();
   }
 
   archDisableInterrupts();
