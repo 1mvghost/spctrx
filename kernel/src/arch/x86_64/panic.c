@@ -1,3 +1,4 @@
+#include <arch.h>
 #include <arch/x86_64/panic.h>
 #include <log.h>
 #include <panic.h>
@@ -36,6 +37,8 @@ static const char* exceptions[32] = {"Div By Zero",
                                      "Unknown"};
 
 void panicIsr(Regs* regs) {
+  archDisableInterrupts();
+
   DEBUG("kernel exception!\n", "");
   DEBUG("%s\n", exceptions[regs->intId]);
   DEBUG("err %016llx int %016llx\n", regs->errId, regs->intId);
@@ -45,11 +48,12 @@ void panicIsr(Regs* regs) {
   DEBUG("rdx %016llx r11 %016llx\n", regs->rdx, regs->r11);
   DEBUG("rsi %016llx r12 %016llx\n", regs->rsi, regs->r12);
   DEBUG("rdi %016llx r13 %016llx\n", regs->rdi, regs->r13);
-  DEBUG("rsp %016llx r14 %016llx\n", regs->rsp, regs->r14);
+  DEBUG("rbp %016llx r14 %016llx\n", regs->rbp, regs->r14);
   DEBUG("rip %016llx r15 %016llx\n", regs->rip, regs->r15);
   DEBUG("rfl %016llx\n", regs->rFlags);
   DEBUG("cs  %016llx ss  %016llx\n", regs->cs, regs->ss);
-  DEBUG("kRsp %016llx\n", regs->kRsp);
+  DEBUG("rsp %016llx\n", regs->rsp);
+
   panic("");
 }
 

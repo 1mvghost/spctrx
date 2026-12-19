@@ -5,9 +5,9 @@
 
 typedef struct {
   u64 rdiIgnore;
-  u64 r15, r14, r13, r12, r11, r10, r9, r8, rsp, rsi, rdi, rdx, rcx, rbx, rax;
+  u64 r15, r14, r13, r12, r11, r10, r9, r8, rbp, rsi, rdi, rdx, rcx, rbx, rax;
   u64 intId, errId;
-  u64 rip, cs, rFlags, kRsp, ss;
+  u64 rip, cs, rFlags, rsp, ss;
 } __attribute__((packed)) Regs;
 
 void isrInit();
