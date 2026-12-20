@@ -45,12 +45,5 @@ void main() {
   ps2KbInit();
   mpInit();
 
-  vfsTreeIterate(vfsLookup("/"), 0);
-  vfsWrite("/dev/tty", 0, "Hello world", 12);
-
-  archEnableInterrupts();
-
-  for (;;) {
-    archWaitForInterrupt();
-  }
+  archFinishInit();
 }

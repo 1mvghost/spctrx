@@ -17,11 +17,7 @@ void mpEntry(struct limine_mp_info* mp) {
 
   archApInit();
 
-  archEnableInterrupts();
-
-  for (;;) {
-    archWaitForInterrupt();
-  }
+  archFinishInit();
 }
 
 void mpInit() {

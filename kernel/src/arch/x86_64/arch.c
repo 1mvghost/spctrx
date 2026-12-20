@@ -73,13 +73,11 @@ void archInit() {
   /**
    * initialize the lapic timer
    */
+  lapicCalibrateTimer();
 
   timerVector = irqAllocVector();
 
   irqInstall(timerVector, archTimerTick);
-
-  lapicCalibrateTimer();
-  lapicStartTimer(timerVector);
 }
 
 void archApInit() {
@@ -87,5 +85,14 @@ void archApInit() {
   idtFlush();
 
   lapicInit();
+}
+
+void archFinishInit() {
   lapicStartTimer(timerVector);
+
+  archEnableInterrupts();
+
+  for (;;) {
+    archWaitForInterrupt();
+  }
 }
