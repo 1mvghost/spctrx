@@ -13,6 +13,7 @@
 #include <util.h>
 #include <vfs.h>
 #include <vfsops.h>
+#include <task.h>
 
 __attribute__((
     used,
@@ -41,6 +42,7 @@ void main() {
   vfsInit();
   acpiInit();
   archInit();
+  taskInit();
   pciInit();
   ps2KbInit();
   mpInit();
