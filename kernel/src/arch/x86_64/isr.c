@@ -1,5 +1,6 @@
 #include <arch/x86_64/idt.h>
 #include <arch/x86_64/isr.h>
+#include <arch/x86_64/lapic.h>
 #include <arch/x86_64/panic.h>
 #include <irq.h>
 
@@ -9,7 +10,9 @@ void isrHandler(Regs* regs) {
   if (regs->intId < 32) {
     panicIsr(regs);
   } else {
-    irqHandle(regs->intId - 32);
+    irqHandle(regs->intId - 32, regs);
+
+    lapicSendEOI();
   }
 }
 

@@ -11,6 +11,7 @@ typedef struct {
   LLHead head;
 } Task;
 
+void archSwitchTask(Task* task, Task* current, void* regs);
 void archInitTask(Task* task, u64 ip, u64 stackTop);
 
 Task* taskCreate(u64 ip, void* stackTop);

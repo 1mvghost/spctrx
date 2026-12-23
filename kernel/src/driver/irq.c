@@ -10,11 +10,11 @@
  */
 #define IRQ_HANDLERS (256 - 32)
 
-static void (*handlers[IRQ_HANDLERS])();
+static void (*handlers[IRQ_HANDLERS])(void* regs);
 static Bitmap irqBitmap;
 
-void irqHandle(int irq) {
-  handlers[irq]();
+void irqHandle(int irq, void* regs) {
+  handlers[irq](regs);
 
   // DEBUG("received irq %d\n", irq);
 }
@@ -27,7 +27,7 @@ int irqAllocVector() {
   return vector + 32;
 }
 
-void irqInstall(int vector, void (*handler)()) {
+void irqInstall(int vector, void (*handler)(void* regs)) {
   vector -= 32;
 
   handlers[vector] = handler;

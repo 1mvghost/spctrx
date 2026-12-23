@@ -12,8 +12,6 @@ void ps2KbHandleIrq() {
   int scancode = archIn8(0x60);
 
   DEBUG("scancode %x\n", scancode);
-
-  lapicSendEOI();
 }
 
 void ps2KbInit() {

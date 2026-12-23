@@ -1,5 +1,27 @@
+#include <arch/x86_64/isr.h>
 #include <arch/x86_64/task.h>
+#include <string.h>
 #include <task.h>
+
+/**
+ * only to be called from an interrupt context
+ */
+void archSwitchTask(Task* task, Task* current, void* regs) {
+  TaskData* data = (TaskData*)task->archData;
+  TaskData* currentData = (TaskData*)current->archData;
+
+  /**
+   * save the current state
+   */
+  if (current != 0) {
+    memcpy(&currentData->regs, regs, sizeof(Regs));
+  }
+
+  /**
+   * load the next's task state
+   */
+  memcpy(regs, &data->regs, sizeof(Regs));
+}
 
 void archInitTask(Task* task, u64 ip, u64 stackTop) {
   TaskData* data = (TaskData*)task->archData;

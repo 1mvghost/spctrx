@@ -9,11 +9,11 @@
 #include <pmm.h>
 #include <printf.h>
 #include <ps2kb.h>
+#include <task.h>
 #include <term.h>
 #include <util.h>
 #include <vfs.h>
 #include <vfsops.h>
-#include <task.h>
 
 __attribute__((
     used,
@@ -41,8 +41,8 @@ void main() {
   irqInit();
   vfsInit();
   acpiInit();
-  archInit();
   taskInit();
+  archInit();
   pciInit();
   ps2KbInit();
   mpInit();

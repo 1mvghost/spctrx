@@ -45,8 +45,6 @@ void pitTick() {
   pitTicks++;
 
   // DEBUG("ticked! %lld ticks\n", pitTicks);
-
-  lapicSendEOI();
 }
 
 void pitDisable() {

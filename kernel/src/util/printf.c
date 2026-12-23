@@ -33,6 +33,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <printf.h>
+#include <arch.h>
 
 #define PRINTF_DISABLE_SUPPORT_FLOAT
 
@@ -866,6 +867,7 @@ static int _vsnprintf(out_fct_type out, char* buffer, const size_t maxlen, const
 static SPINLOCK(printfSpinlock);
 int printf_(const char* format, ...)
 {
+  archDisableInterrupts();
   spinlockAcquire(&printfSpinlock);
 
   va_list va;
@@ -875,6 +877,7 @@ int printf_(const char* format, ...)
   va_end(va);
 
   spinlockDrop(&printfSpinlock);
+  archEnableInterrupts();
   return ret;
 }
 

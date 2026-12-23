@@ -30,7 +30,7 @@ Task* taskCreate(u64 ip, void* stackTop) {
 
   llInsertFront(&tasks, &task->head);
 
-  DEBUG("new task ip %llx stackTop %llx\n", ip, stackTop);
+  // DEBUG("new task ip %llx stackTop %llx\n", ip, stackTop);
 
   return task;
 }
