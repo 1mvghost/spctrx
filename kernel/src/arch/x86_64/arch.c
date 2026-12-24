@@ -11,6 +11,7 @@
 #include <irq.h>
 #include <panic.h>
 #include <printf.h>
+#include <smp.h>
 #include <task.h>
 #include <util.h>
 
@@ -38,6 +39,18 @@ void archHcf() {
   for (;;) {
     archWaitForInterrupt();
   }
+}
+
+CPUData* archGetCPUData() {
+  CPUData* ptr;
+  asm volatile("movq %%gs:0, %%rax" : "=a"(ptr));
+
+  return ptr;
+}
+
+void archSetCPUData(CPUData* data) {
+  wrmsr(0xC0000102, (u64)data);
+  asm volatile("swapgs");
 }
 
 void archEarlyInit() {

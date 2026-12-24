@@ -4,11 +4,11 @@
 #include <fb.h>
 #include <irq.h>
 #include <limine.h>
-#include <mp.h>
 #include <pci.h>
 #include <pmm.h>
 #include <printf.h>
 #include <ps2kb.h>
+#include <smp.h>
 #include <task.h>
 #include <term.h>
 #include <util.h>
@@ -45,7 +45,7 @@ void main() {
   archInit();
   pciInit();
   ps2KbInit();
-  mpInit();
+  smpInit();
 
   archFinishInit();
 }
