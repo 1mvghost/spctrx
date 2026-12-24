@@ -15,6 +15,11 @@ void ps2KbHandleIrq() {
 }
 
 void ps2KbInit() {
+  /**
+   * some old data may still be in the controller, clear it
+   */
+  archIn8(0x60);
+
   int vector = irqAllocVector();
 
   irqInstall(vector, ps2KbHandleIrq);
