@@ -11,6 +11,7 @@
 #include <irq.h>
 #include <panic.h>
 #include <printf.h>
+#include <scheduler.h>
 #include <smp.h>
 #include <task.h>
 #include <util.h>
@@ -70,20 +71,11 @@ void archEarlyInit() {
   }
 }
 
-// void testTaskEntry() {
-//   printf("printf from task\n");
-//   for (;;) {
-//     archWaitForInterrupt();
-//   }
-// }
-
 void archTimerTick(void* regs) {
-  UNUSED(regs);
-  // printf("timer tick from cpu with lapic regid %x\n",
-  //        lapicReadReg(LAPIC_REGID));
-
-  // Task* test = taskCreate((u64)testTaskEntry, 0);
-  // archSwitchTask(test, 0, regs);
+  /**
+   * FIXME: don't use the task's stack for handling the interrupt
+   */
+  schedulerTick(regs);
 }
 
 void archInit() {

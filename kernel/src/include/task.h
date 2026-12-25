@@ -9,9 +9,10 @@ typedef struct {
   char archData[256];
 
   LLHead head;
+  LLHead schedulerHead;
 } Task;
 
-void archSwitchTask(Task* task, Task* current, void* regs);
+void archSwitchTask(Task* task, void* regs);
 void archInitTask(Task* task, u64 ip, u64 stackTop);
 
 Task* taskCreate(u64 ip, void* stackTop);

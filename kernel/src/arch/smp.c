@@ -3,11 +3,10 @@
 #include <limine.h>
 #include <log.h>
 #include <smp.h>
-#include <stdatomic.h>
 
 #define DEBUG(fmt, ...) dprintf("smp", fmt, __VA_ARGS__)
 
-static CPUData cpuData[MAX_CPUS];
+static CPUData cpuData[MAX_CPUS] = {0};
 
 __attribute__((
     used,

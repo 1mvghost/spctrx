@@ -1,3 +1,4 @@
+#include <arch.h>
 #include <arch/x86_64/isr.h>
 #include <arch/x86_64/task.h>
 #include <string.h>
@@ -6,14 +7,17 @@
 /**
  * only to be called from an interrupt context
  */
-void archSwitchTask(Task* task, Task* current, void* regs) {
+void archSwitchTask(Task* task, void* regs) {
+  Task* current = archGetCPUData()->currentTask;
+
   TaskData* data = (TaskData*)task->archData;
-  TaskData* currentData = (TaskData*)current->archData;
 
   /**
    * save the current state
    */
   if (current != 0) {
+    TaskData* currentData = (TaskData*)current->archData;
+
     memcpy(&currentData->regs, regs, sizeof(Regs));
   }
 

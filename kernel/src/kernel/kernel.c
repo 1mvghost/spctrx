@@ -8,6 +8,7 @@
 #include <pmm.h>
 #include <printf.h>
 #include <ps2kb.h>
+#include <scheduler.h>
 #include <smp.h>
 #include <task.h>
 #include <term.h>
@@ -45,6 +46,7 @@ void main() {
   archInit();
   pciInit();
   ps2KbInit();
+  schedulerInit();
   smpInit();
 
   archFinishInit();
