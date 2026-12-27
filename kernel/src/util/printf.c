@@ -861,13 +861,11 @@ static int _vsnprintf(out_fct_type out, char* buffer, const size_t maxlen, const
 ///////////////////////////////////////////////////////////////////////////////
 
 /**
- * small tweak: add spinlock to printf to prevent logs from being unreadable when multiple cpus printf()
- * this is just for now, there's probably a better way to do this.
+ * NOTE: not to be called from interrupt context!
  */
 static SPINLOCK(printfSpinlock);
 int printf_(const char* format, ...)
 {
-  archDisableInterrupts();
   spinlockAcquire(&printfSpinlock);
 
   va_list va;
@@ -877,7 +875,6 @@ int printf_(const char* format, ...)
   va_end(va);
 
   spinlockDrop(&printfSpinlock);
-  archEnableInterrupts();
   return ret;
 }
 

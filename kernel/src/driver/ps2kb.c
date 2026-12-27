@@ -9,9 +9,9 @@
 #define DEBUG(fmt, ...) dprintf("ps2kb", fmt, __VA_ARGS__)
 
 void ps2KbHandleIrq() {
-  int scancode = archIn8(0x60);
-
-  DEBUG("scancode %x\n", scancode);
+  // int scancode = archIn8(0x60);
+  //
+  // DEBUG("scancode %x\n", scancode);
 }
 
 void ps2KbInit() {
