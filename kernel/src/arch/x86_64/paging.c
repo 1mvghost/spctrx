@@ -7,9 +7,6 @@
 
 static PageTable p4;
 
-extern void pagingLoad(void* p4);
-extern void pagingInvalidatePage(void* virt);
-
 int pagingTranslateFlags(int flags) {
   int result = PTE_PRESENT;
 
@@ -73,24 +70,23 @@ void archMapPage(void* virt, u64 phys, int flags) {
 
   p1[P1(virt)] = PTE(phys, translatedFlags);
 
-  pagingInvalidatePage(virt);
+  asm volatile("invlpg (%0)" : : "r"(virt));
 }
 
 void archUnmapPage(void* virt) {
   PageTable p1 = pagingWalk(virt, false, 0);
-  if (p1 == 0)
+  if (p1 == 0) {
     return;
+  }
 
   p1[P1(virt)] = 0;
 
-  pagingInvalidatePage(virt);
+  asm volatile("invlpg (%0)" : : "r"(virt));
 }
 
 void pagingInit() {
-  u64 p4Phys = 0;
-  asm volatile("movq %%cr3, %0" : "=r"(p4Phys));
+  u64 p4Ptr;
+  asm volatile("movq %%cr3, %0" : "=r"(p4Ptr));
 
-  p4 = (PageTable)TO_HHDM(p4Phys);
-
-  pagingLoad((void*)p4Phys);
+  p4 = TO_HHDM(p4Ptr);
 }

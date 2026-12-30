@@ -19,9 +19,6 @@ typedef struct {
 __attribute__((aligned(0x08))) static GDTEntry gdt[6];
 static GDTR gdtr;
 
-extern void gdtLoad(GDTR* gdtr);
-extern void segReload();
-
 void gdtSetDesc(u8 i, u32 limit, u32 base, u8 access, u8 flags) {
   GDTEntry* entry = &gdt[i];
   entry->baseLow = base & 0xffff;
@@ -47,6 +44,7 @@ void gdtInit() {
 }
 
 void gdtFlush() {
-  gdtLoad(&gdtr);
-  segReload(); /* change code to 0x08 and data to 0x10 */
+  asm volatile("lgdt (%0)" : : "r"(&gdtr));
+
+  gdtReloadSegments();
 }

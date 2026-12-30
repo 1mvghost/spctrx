@@ -18,8 +18,6 @@ typedef struct {
 __attribute__((aligned(0x10))) static IDTEntry idt[256];
 static IDTR idtr;
 
-extern void idtLoad(IDTR* idtr);
-
 void idtSetDesc(u8 i, void* isr, u8 flags) {
   IDTEntry* entry = &idt[i];
   entry->offsetLow = (u64)isr & 0xFFFF;
@@ -39,5 +37,5 @@ void idtInit() {
 }
 
 void idtFlush() {
-  idtLoad(&idtr);
+  asm volatile("lidt (%0)" : : "r"(&idtr));
 }

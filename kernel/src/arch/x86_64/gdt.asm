@@ -1,12 +1,11 @@
 [BITS 64]
-[GLOBAL gdtLoad]
-[GLOBAL segReload]
+[GLOBAL gdtReloadSegments]
 [SECTION .text]
-gdtLoad:
-    lgdt     [rdi]
-    ret
 
-segReload:
+;
+; switch code & data segments for the kernel GDT
+;
+gdtReloadSegments:
     push 0x08
     lea rax, [rel .csReload]
     push rax
