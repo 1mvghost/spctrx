@@ -28,7 +28,10 @@ void main() {
     archHcf();
   }
 
+  INIT_CPU_DATA(data);
+
   archEarlyInit();
+  archSetCPUData(&data);
 
   fbInit();
   termInit();

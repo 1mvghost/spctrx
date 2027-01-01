@@ -3,7 +3,7 @@
 
 #include <task.h>
 
-#define MAX_CPUS 64
+#define INIT_CPU_DATA(name) CPUData name = {.self = &data, .currentTask = 0};
 
 typedef struct _CPUData {
   struct _CPUData* self;
